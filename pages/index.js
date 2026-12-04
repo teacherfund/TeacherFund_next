@@ -139,7 +139,7 @@ class IndexPage extends Component {
                   </Box>
                   <Box className='index__metric border-tf-dark-gray' aria-label='Number of schools partenered with TeacherFund'>
                     <div className='tf-lato ts-title center'>
-                      8
+                      9
                     </div>
                     <div className='pt2 tf-lato-lite ts-subtext center'>
                       Partner Schools

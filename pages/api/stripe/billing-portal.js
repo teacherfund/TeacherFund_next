@@ -1,7 +1,7 @@
 import Iron from '@hapi/iron'
 import CookieService from '../../../lib/cookie'
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe } = require('../../../lib/stripeHelpers')
 
 // Creates a Stripe Customer Portal session (using the default portal
 // configuration from the Stripe dashboard) and returns its URL for the client

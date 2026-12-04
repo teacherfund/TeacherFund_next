@@ -1,4 +1,4 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe } = require('../../../../lib/stripeHelpers')
 
 export default async (req, res) => {
   // Raised 21k outside of stripe

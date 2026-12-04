@@ -1,7 +1,7 @@
 import Iron from '@hapi/iron'
 import CookieService from '../../lib/cookie'
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe } = require('../../lib/stripeHelpers')
 
 export default async (req, res) => {
   let user
@@ -50,7 +50,7 @@ export default async (req, res) => {
     user.subscriptionId = subscription.id
     user.subscriptionStatus = subscription.status
     user.subscriptionStart = new Date(subscription.start_date * 1000).toLocaleString() // Convert to milliseconds
-    user.donationAmount = subscription.plan.amount
+    user.donationAmount = subscription.items?.data?.[0]?.price?.unit_amount ?? subscription.plan?.amount
 
     // Subscription's own payment method takes precedence; fall back to the
     // customer's default (set by the billing portal's payment method update).

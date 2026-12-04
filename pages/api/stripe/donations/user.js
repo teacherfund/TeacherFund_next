@@ -2,7 +2,7 @@ import Iron from '@hapi/iron'
 import CookieService from '../../../../lib/cookie'
 import { getUnix } from '../../../../utils/date.utils'
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe } = require('../../../../lib/stripeHelpers')
 
 export default async (req, res) => {
   const customerTransactions = { data: { transactions: [], user: {} } }
