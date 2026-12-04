@@ -1,6 +1,4 @@
-const { findOrCreateCustomer } = require('../../../lib/stripeHelpers')
-
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe, findOrCreateCustomer } = require('../../../lib/stripeHelpers')
 
 export default async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end()
@@ -48,8 +46,8 @@ export default async (req, res) => {
     // Create a new checkout session
     const session = await stripe.checkout.sessions.create({
       customer: customer.id,
-      ui_mode: 'custom',
-      payment_method_types: ['card', 'us_bank_account', 'link'],
+      ui_mode: 'elements',
+      allowed_payment_method_types: ['card', 'us_bank_account', 'link'],
       mode: data.mode, // 'payment' or 'subscription'
       line_items: [
         {

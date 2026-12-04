@@ -1,7 +1,7 @@
 import Iron from '@hapi/iron'
 import CookieService from '../../../../lib/cookie'
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const { stripe } = require('../../../../lib/stripeHelpers')
 
 const deleteDonation = async ({ email, subscriptionId }) => {
   try {
