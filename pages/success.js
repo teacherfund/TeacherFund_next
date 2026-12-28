@@ -1,9 +1,27 @@
+/* global fetch */
+import { useEffect } from 'react'
+import { useRouter } from 'next/router'
 import { Box, Link } from '@chakra-ui/react'
 import PageWrapper from '../components/pageWrapper'
 import { useAuth } from '../hooks/useAuth'
 
 const Success = () => {
   const { user } = useAuth()
+  const router = useRouter()
+  const sessionId = router.query.session_id
+
+  // Stripe redirects here after payment is confirmed. Cancel the donor's
+  // previous subscription now that the new one exists (a no-op unless they
+  // were updating a monthly donation). This also covers payment methods
+  // that redirected away from the donate form during confirmation.
+  useEffect(() => {
+    if (!sessionId) return
+    fetch('/api/stripe/cancel-previous-subscription', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId })
+    }).catch(() => null)
+  }, [sessionId])
 
   const tweet = 'https://twitter.com/intent/tweet?url=https%3A%2F%2Ftheteacherfund.com%2f&text=I%20just%20donated%20to%20TeacherFund,%20check%20it%20out%20at'
 
