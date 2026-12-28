@@ -26,7 +26,11 @@ export default async (req, res) => {
 
   // Create checkout session for the user
   try {
-    // Cancel the customer's existing subscription
+    // If the customer already has a recurring donation, remember it on the
+    // session instead of cancelling it now. It is only cancelled once the
+    // customer actually confirms payment (see cancel-previous-subscription),
+    // so abandoning the payment form does not lose their old subscription.
+    let previousSubscriptionId
     if (!isTicketPurchase && recurring) {
       const { data: subscriptions } = await stripe.subscriptions.list({
         customer: customer.id,
@@ -41,12 +45,13 @@ export default async (req, res) => {
           return res.status(400).json({ error: 'You already have a recurring donation of the same amount' })
         }
 
-        await stripe.subscriptions.cancel(subscriptions[0].id)
+        previousSubscriptionId = subscriptions[0].id
       }
     }
 
     // Create a new checkout session
     const session = await stripe.checkout.sessions.create({
+      ...(previousSubscriptionId ? { metadata: { previous_subscription_id: previousSubscriptionId } } : {}),
       customer: customer.id,
       ui_mode: 'custom',
       payment_method_types: ['card', 'us_bank_account', 'link'],

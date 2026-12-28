@@ -170,10 +170,28 @@ export default function DonateForm () {
 
   const confirmCheckout = async () => {
     try {
-      const result = await checkout.confirm()
-      if (result.error) {
-        throw new Error(result.error.message || 'Payment confirmation failed')
+      const result = await checkout.confirm({ redirect: 'if_required' })
+      if (result.type === 'error' || result.error) {
+        throw new Error(result.error?.message || 'Payment confirmation failed')
       }
+
+      // Payment is confirmed and the new subscription now exists, so the
+      // previous subscription (when updating a monthly donation) can safely
+      // be cancelled. If this call fails, the success page retries it using
+      // the session id below, which is also how redirect-based payment
+      // methods are covered.
+      const sessionId = result.session?.id || checkout.session?.()?.id
+      if (sessionId) {
+        await fetch('/api/stripe/cancel-previous-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId })
+        }).catch(() => null)
+      }
+
+      // confirm() no longer redirects on-page payments, so send the donor to
+      // the success page Stripe would have redirected them to.
+      router.push(sessionId ? `/success?session_id=${sessionId}` : '/success')
     } catch (error) {
       setLocalState({ error: error.message })
     }
@@ -182,7 +200,9 @@ export default function DonateForm () {
   const handleFormSubmit = async (values, opts) => {
     // Check if user is trying to set up a monthly donation and already has one
     // Only show dialog if the amounts are different (server will handle same amount case)
-    if (values.frequencyIdx === 1 && user?.donationAmount && user?.subscriptionId) {
+    // Skip it once the checkout session exists, i.e. when this submit is the
+    // "Confirm Payment" submit, otherwise the dialog would show again.
+    if (!statuses.isCheckoutSessionReady && values.frequencyIdx === 1 && user?.donationAmount && user?.subscriptionId) {
       const currentAmount = user.donationAmount / 100
       const newAmount = parseFloat(values.amount)
       if (currentAmount !== newAmount) {
